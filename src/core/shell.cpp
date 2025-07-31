@@ -1,4 +1,5 @@
 #include "shell.h"
+#include <cstdlib>
 #include "../utils/input_parser.h"
 #include <iostream>
 

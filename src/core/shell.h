@@ -15,7 +15,6 @@ public:
 private:
     std::vector<std::string> parseInput(const std::string &input);
     void executeCommand(const std::string &command, const std::vector<std::string> &args);
-
     std::unique_ptr<CommandRegistry> commandRegistry;
 };
 

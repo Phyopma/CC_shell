@@ -18,12 +18,6 @@ void CommandRegistry::registerCommand(std::unique_ptr<Command> command)
 
 bool CommandRegistry::executeCommand(const std::string &commandName, const std::vector<std::string> &args)
 {
-    // auto it = commands.find(commandName);
-    // if (it != commands.end())
-    // {
-    //     it->second->execute(args);
-    //     return true;
-    // }
     Command *command = findCommand(commandName);
     if (command != nullptr)
     {
