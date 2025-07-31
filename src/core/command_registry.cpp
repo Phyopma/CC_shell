@@ -1,0 +1,48 @@
+#include "command_registry.h"
+#include "../commands/exit_command.h"
+#include "../commands/echo_command.h"
+#include "../commands/type_command.h"
+#include <iostream>
+
+CommandRegistry::CommandRegistry()
+{
+    registerCommand(std::make_unique<ExitCommand>());
+    registerCommand(std::make_unique<EchoCommand>());
+    registerCommand(std::make_unique<TypeCommand>(this));
+}
+
+void CommandRegistry::registerCommand(std::unique_ptr<Command> command)
+{
+    commands[command->getName()] = std::move(command);
+}
+
+bool CommandRegistry::executeCommand(const std::string &commandName, const std::vector<std::string> &args)
+{
+    // auto it = commands.find(commandName);
+    // if (it != commands.end())
+    // {
+    //     it->second->execute(args);
+    //     return true;
+    // }
+    Command *command = findCommand(commandName);
+    if (command != nullptr)
+    {
+        command->execute(args);
+    }
+    return command != nullptr;
+}
+
+Command *CommandRegistry::findCommand(const std::string &name) const
+{
+    auto it = commands.find(name);
+    if (it != commands.end())
+    {
+        return it->second.get();
+    }
+    return nullptr;
+}
+
+void CommandRegistry::handleUnknownCommand(const std::string &command)
+{
+    std::cout << command << ": command not found" << std::endl;
+}
