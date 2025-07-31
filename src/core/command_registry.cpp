@@ -2,6 +2,7 @@
 #include "../commands/exit_command.h"
 #include "../commands/echo_command.h"
 #include "../commands/type_command.h"
+#include "../commands/external_command.h"
 #include <iostream>
 
 CommandRegistry::CommandRegistry()
@@ -22,6 +23,10 @@ bool CommandRegistry::executeCommand(const std::string &commandName, const std::
     if (command != nullptr)
     {
         command->execute(args);
+        if (command->getType() != BUILT_IN)
+        {
+            delete command;
+        }
     }
     return command != nullptr;
 }
@@ -33,6 +38,9 @@ Command *CommandRegistry::findCommand(const std::string &name) const
     {
         return it->second.get();
     }
+    auto result = InputParser::findInPath(name);
+    if (result)
+        return new ExternalCommand(name, *result);
     return nullptr;
 }
 

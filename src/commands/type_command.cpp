@@ -5,22 +5,21 @@ void TypeCommand::execute(const std::vector<std::string> &args)
     const std::string &target = args[0];
     std::cout << target;
 
-    const Command *targetCommand = registry_->findCommand(target);
-    // finding in cmd reg
+    Command *targetCommand = registry_->findCommand(target);
+    // std::unique_ptr<Command> targetCommand(registry_->findCommand(target));
     if (targetCommand != nullptr)
     {
-        std::cout << " is a shell " << targetCommand->getType() << std::endl;
+        if (targetCommand->getType() == BUILT_IN)
+        {
+            std::cout << " is a shell " << targetCommand->getType() << std::endl;
+        }
+        else if (targetCommand->getType() == EXTERNAL)
+        {
+            std::cout << " is " << ((ExternalCommand *)targetCommand)->getPath().string() << std::endl;
+            delete targetCommand;
+        }
         return;
     }
 
-    auto result = InputParser::findInPath(target);
-
-    if (result)
-    {
-        std::cout << " is " << result->string() << std::endl;
-    }
-    else
-    {
-        std::cout << ": not found" << std::endl;
-    }
+    std::cout << ": not found" << std::endl;
 }

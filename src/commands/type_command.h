@@ -2,6 +2,7 @@
 #define TYPE_COMMAND_H
 
 #include "command.h"
+#include "external_command.h"
 #include <iostream>
 #include "../utils/input_parser.h"
 #include "../core/command_registry.h"

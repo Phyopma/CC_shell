@@ -7,7 +7,8 @@
 
 typedef enum
 {
-    BUILT_IN
+    BUILT_IN,
+    EXTERNAL
 } CommandType;
 
 class Command
@@ -24,6 +25,8 @@ public:
         {
         case BUILT_IN:
             return "builtin";
+        case EXTERNAL:
+            return "external";
         default:
             return "";
         }
