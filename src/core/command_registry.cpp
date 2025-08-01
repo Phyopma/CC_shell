@@ -4,6 +4,7 @@
 #include "../commands/type_command.h"
 #include "../commands/external_command.h"
 #include "../commands/pwd_command.h"
+#include "../commands/cd_command.h"
 #include <iostream>
 
 CommandRegistry::CommandRegistry()
@@ -12,6 +13,7 @@ CommandRegistry::CommandRegistry()
     registerCommand(std::make_unique<EchoCommand>());
     registerCommand(std::make_unique<TypeCommand>(this));
     registerCommand(std::make_unique<PwdCommand>());
+    registerCommand(std::make_unique<CdCommand>());
 }
 
 void CommandRegistry::registerCommand(std::unique_ptr<Command> command)
