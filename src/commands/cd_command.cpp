@@ -3,26 +3,34 @@
 
 void CdCommand::execute(const std::vector<std::string> &args)
 {
-    if (!args.empty())
+    if (args.empty())
+        return;
+
+    std::filesystem::path destination;
+    const std::string &input = args[0];
+
+    if (input.starts_with('~'))
     {
-        std::filesystem::path destination;
-        if (args[0].starts_with('~'))
+        const char *home = std::getenv("HOME");
+        if (!home)
         {
-            const std::string &target = args[0].size() > 1 ? args[0].substr(2) : args[0].substr(1);
-            destination = std::filesystem::path(std::getenv("HOME")) / std::filesystem::path(target);
+            std::cerr << "cd: HOME not set" << std::endl;
+            return;
         }
-        else
-        {
-            destination = std::filesystem::current_path() / std::filesystem::path(args[0]);
-        }
-        if (std::filesystem::is_directory(destination))
-        {
-            std::filesystem::current_path(destination);
-        }
-        else
-        {
-            // cd: /does_not_exist: No such file or directory
-            std::cout << this->getName() << ": " << args[0] << ": No such file or directory" << std::endl;
-        }
+        std::string relativePath = input.substr(1); // remove '~'
+        destination = std::filesystem::path(home) / relativePath;
+    }
+    else
+    {
+        destination = std::filesystem::current_path() / input;
+    }
+
+    if (std::filesystem::is_directory(destination))
+    {
+        std::filesystem::current_path(destination);
+    }
+    else
+    {
+        std::cout << this->getName() << ": " << input << ": No such file or directory" << std::endl;
     }
 }
