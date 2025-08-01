@@ -5,7 +5,16 @@ void CdCommand::execute(const std::vector<std::string> &args)
 {
     if (!args.empty())
     {
-        auto destination = std::filesystem::current_path() / std::filesystem::path(args[0]);
+        std::filesystem::path destination;
+        if (args[0].starts_with('~'))
+        {
+            const std::string &target = args[0].size() > 1 ? args[0].substr(2) : args[0].substr(1);
+            destination = std::filesystem::path(std::getenv("HOME")) / std::filesystem::path(target);
+        }
+        else
+        {
+            destination = std::filesystem::current_path() / std::filesystem::path(args[0]);
+        }
         if (std::filesystem::is_directory(destination))
         {
             std::filesystem::current_path(destination);
