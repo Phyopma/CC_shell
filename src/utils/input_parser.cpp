@@ -1,4 +1,5 @@
 #include "input_parser.h"
+#include <unordered_set>
 
 std::vector<std::string> InputParser::splitBySpace(const std::string &input)
 {
@@ -8,6 +9,7 @@ std::vector<std::string> InputParser::splitBySpace(const std::string &input)
     bool inSingleQuote = false;
     bool inDoubleQuote = false;
     bool nextEscape = false;
+    std::unordered_set<char> doubleEscapes = {'\\', '"', '$', '`'};
 
     for (size_t i = 0; i < input.length(); ++i)
     {
@@ -15,20 +17,36 @@ std::vector<std::string> InputParser::splitBySpace(const std::string &input)
 
         if (nextEscape)
         {
-            current += c;
-            nextEscape = false;
-        }
-        else if (c == '\\' && !inSingleQuote && !inDoubleQuote)
-        {
-            nextEscape = true;
+            if (inDoubleQuote)
+            {
+                if (doubleEscapes.find(c) == doubleEscapes.cend())
+                {
+                    current += '\\';
+                }
+                current += c;
+                nextEscape = false;
+                continue;
+            }
+            else
+            {
+                current += c;
+                nextEscape = false;
+                continue;
+            }
         }
 
-        else if (c == '\'' && !inDoubleQuote)
+        if (c == '\\' && !inSingleQuote)
+        {
+            nextEscape = true;
+            continue;
+        }
+
+        if (c == '\'' && !inDoubleQuote)
         {
             inSingleQuote = !inSingleQuote;
             continue;
         }
-        else if (c == '\"' && !inSingleQuote)
+        else if (c == '"' && !inSingleQuote)
         {
             inDoubleQuote = !inDoubleQuote;
             continue;
@@ -45,6 +63,12 @@ std::vector<std::string> InputParser::splitBySpace(const std::string &input)
         {
             current += c;
         }
+    }
+
+    if (inSingleQuote || inDoubleQuote)
+    {
+        std::cout << "Unmatched quote in input" << std::endl;
+        exit(1);
     }
 
     if (!current.empty())
