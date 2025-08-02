@@ -13,11 +13,9 @@ void CdCommand::execute(const std::vector<std::string> &args)
     {
         const char *home = std::getenv("HOME");
         if (!home)
-        {
-            std::cerr << "cd: HOME not set" << std::endl;
             return;
-        }
-        std::string relativePath = input.substr(1); // remove '~'
+
+        std::string relativePath = input.size() > 1 ? input.substr(2) : input.substr(1); // remove '~/' or '~'
         destination = std::filesystem::path(home) / relativePath;
     }
     else

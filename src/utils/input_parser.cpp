@@ -2,14 +2,46 @@
 
 std::vector<std::string> InputParser::splitBySpace(const std::string &input)
 {
-    std::istringstream iss(input);
     std::string current;
     std::vector<std::string> tokens;
 
-    while (iss >> current)
+    bool in_single_quote = false;
+    bool in_double_quote = false;
+
+    for (size_t i = 0; i < input.length(); ++i)
+    {
+        char c = input[i];
+
+        if (c == '\'' && !in_double_quote)
+        {
+            in_single_quote = !in_single_quote;
+            continue;
+        }
+        else if (c == '\"' && !in_single_quote)
+        {
+            in_double_quote = !in_double_quote;
+            continue;
+        }
+
+        else if (c == ' ' && !in_single_quote && !in_double_quote)
+        {
+            if (!current.empty())
+            {
+                tokens.push_back(current);
+                current.clear();
+            }
+        }
+        else
+        {
+            current += c;
+        }
+    }
+
+    if (!current.empty())
     {
         tokens.push_back(current);
     }
+
     return tokens;
 }
 

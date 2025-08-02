@@ -1,19 +1,38 @@
 #include "external_command.h"
+#include <sys/wait.h>
+#include <unistd.h>
 
 void ExternalCommand::execute(const std::vector<std::string> &args)
 {
-    // std::cout << "Program was passed " << 1 + args.size() << " args (including program name)." << std::endl;
-    // std::cout << "Arg #0 (program name): " << this->getName() << std::endl;
-    // for (int i = 0; i < args.size(); ++i)
-    // {
-    //     std::cout << "Arg #" << i + 1 << ": " << args[i] << std::endl;
-    // }
-    // std::cout << "Program Signature: " << fork() << std::endl;
-    std::string cmd = this->getName();
+
+    std::vector<char *> argv;
+    argv.push_back(const_cast<char *>(name_.c_str()));
+
     for (const auto &arg : args)
     {
-        cmd += " ";
-        cmd += arg;
+        argv.push_back(const_cast<char *>(arg.c_str()));
     }
-    std::system(cmd.c_str());
+
+    argv.push_back(nullptr); // execv req null-terminated array
+
+    pid_t pid = fork();
+    if (pid == 0)
+    {
+        // Child process
+        execv(path_.c_str(), argv.data());
+        // If execv returns, there was an error
+        perror("execv failed");
+        exit(1);
+    }
+    else if (pid > 0)
+    {
+        // Parent process - wait for child to complete
+        int status;
+        waitpid(pid, &status, 0);
+    }
+    else
+    {
+        // Fork failed
+        perror("fork failed");
+    }
 }
