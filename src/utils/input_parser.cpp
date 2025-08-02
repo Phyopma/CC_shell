@@ -17,22 +17,14 @@ std::vector<std::string> InputParser::splitBySpace(const std::string &input)
 
         if (nextEscape)
         {
-            if (inDoubleQuote)
+            if (inDoubleQuote && doubleEscapes.find(c) == doubleEscapes.cend())
             {
-                if (doubleEscapes.find(c) == doubleEscapes.cend())
-                {
-                    current += '\\';
-                }
-                current += c;
-                nextEscape = false;
-                continue;
+                current += '\\';
             }
-            else
-            {
-                current += c;
-                nextEscape = false;
-                continue;
-            }
+
+            current += c;
+            nextEscape = false;
+            continue;
         }
 
         if (c == '\\' && !inSingleQuote)
