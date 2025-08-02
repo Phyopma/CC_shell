@@ -5,25 +5,35 @@ std::vector<std::string> InputParser::splitBySpace(const std::string &input)
     std::string current;
     std::vector<std::string> tokens;
 
-    bool in_single_quote = false;
-    bool in_double_quote = false;
+    bool inSingleQuote = false;
+    bool inDoubleQuote = false;
+    bool nextEscape = false;
 
     for (size_t i = 0; i < input.length(); ++i)
     {
         char c = input[i];
 
-        if (c == '\'' && !in_double_quote)
+        if (nextEscape)
         {
-            in_single_quote = !in_single_quote;
-            continue;
+            current += c;
+            nextEscape = false;
         }
-        else if (c == '\"' && !in_single_quote)
+        else if (c == '\\' && !inSingleQuote && !inDoubleQuote)
         {
-            in_double_quote = !in_double_quote;
-            continue;
+            nextEscape = true;
         }
 
-        else if (c == ' ' && !in_single_quote && !in_double_quote)
+        else if (c == '\'' && !inDoubleQuote)
+        {
+            inSingleQuote = !inSingleQuote;
+            continue;
+        }
+        else if (c == '\"' && !inSingleQuote)
+        {
+            inDoubleQuote = !inDoubleQuote;
+            continue;
+        }
+        else if (c == ' ' && !inSingleQuote && !inDoubleQuote)
         {
             if (!current.empty())
             {
