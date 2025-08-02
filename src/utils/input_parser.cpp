@@ -38,12 +38,13 @@ std::vector<std::string> InputParser::splitBySpace(const std::string &input)
             inSingleQuote = !inSingleQuote;
             continue;
         }
-        else if (c == '"' && !inSingleQuote)
+        if (c == '"' && !inSingleQuote)
         {
             inDoubleQuote = !inDoubleQuote;
             continue;
         }
-        else if (c == ' ' && !inSingleQuote && !inDoubleQuote)
+
+        if (c == ' ' && !inSingleQuote && !inDoubleQuote)
         {
             if (!current.empty())
             {
