@@ -130,7 +130,7 @@ ParsedCommand InputParser::parsedCommandWithRedirection(const std::string &input
                 consumed = true;
             }
         }
-        else if (token == ">>")
+        else if (token == "1>>" || token == ">>")
         {
             if (i + 1 < tokens.size())
             {
