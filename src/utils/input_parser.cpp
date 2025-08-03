@@ -140,6 +140,15 @@ ParsedCommand InputParser::parsedCommandWithRedirection(const std::string &input
             }
         }
 
+        else if (token == "2>>")
+        {
+            if (i + 1 < tokens.size())
+            {
+                result.redirections.push_back({FileDescriptor::STDERR, tokens[i + 1], true});
+                i++;
+                consumed = true;
+            }
+        }
         else
         {
             size_t pos = 0;
