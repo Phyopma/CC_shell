@@ -6,6 +6,7 @@
 #include "../commands/pwd_command.h"
 #include "../commands/cd_command.h"
 #include <iostream>
+#include <algorithm>
 
 CommandRegistry::CommandRegistry()
 {
@@ -46,6 +47,33 @@ Command *CommandRegistry::findCommand(const std::string &name) const
     if (result)
         return new ExternalCommand(name, *result);
     return nullptr;
+}
+
+std::vector<std::string> CommandRegistry::getBuildInCommands() const
+{
+    std::vector<std::string> output(commands.size());
+    for (const auto &entry : commands)
+    {
+        output.push_back(entry.first);
+    }
+
+    std::sort(output.begin(), output.end());
+    return output;
+}
+
+std::vector<std::string> CommandRegistry::getCommandStartingWith(const std::string &prefix) const
+{
+    std::vector<std::string> matches;
+
+    // search through builtin commands
+    for (const auto &cmd : getBuildInCommands())
+    {
+        if (cmd.starts_with(prefix))
+        {
+            matches.push_back(cmd);
+        }
+    }
+    return matches;
 }
 
 void CommandRegistry::handleUnknownCommand(const std::string &command)

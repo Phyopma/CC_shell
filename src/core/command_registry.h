@@ -16,6 +16,10 @@ public:
     void handleUnknownCommand(const std::string &command);
     Command *findCommand(const std::string &name) const;
 
+    // Completion helper
+    std::vector<std::string> getBuildInCommands() const;
+    std::vector<std::string> getCommandStartingWith(const std::string &prefix) const;
+
 private:
     std::unordered_map<std::string, std::unique_ptr<Command>> commands;
 };

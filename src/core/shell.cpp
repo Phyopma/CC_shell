@@ -11,23 +11,20 @@ void Shell::run()
     std::string input;
     while (true)
     {
-        std::cout << "$ ";
-        std::getline(std::cin, input);
+        // std::cout << "$ ";
+        // std::getline(std::cin, input);
+        input = readlineManager->getInput("$ ");
+
+        if (input.empty() && std::cin.eof())
+        {
+            std::cout << std::endl;
+            break;
+        }
 
         ParsedCommand parsed = InputParser::parsedCommandWithRedirection(input);
 
         if (parsed.command.empty())
             continue;
-
-        // std::string command = tokens[0];
-        // std::vector<std::string> args(tokens.begin() + 1, tokens.end());
-
-        // std::cout << "Args: ";
-        // for (auto const &arg : args)
-        // {
-        //     std::cout << "[" << arg << "]";
-        // }
-        // std::cout << std::endl;
 
         executeCommand(parsed.command, parsed.args, parsed.redirections);
     }
