@@ -36,6 +36,29 @@ bool CommandRegistry::executeCommand(const std::string &commandName, const std::
     return command != nullptr;
 }
 
+bool CommandRegistry::executeCommandInCurrentProcess(const std::string &commandName, const std::vector<std::string> &args)
+{
+    Command *command = findCommand(commandName);
+    if (!command)
+    {
+        handleUnknownCommand(commandName);
+        return false;
+    }
+
+    if (command->getType() == EXTERNAL)
+    {
+        ExternalCommand *extCmd = static_cast<ExternalCommand *>(command);
+        extCmd->executeInCurrentProcess(args);
+        // never get to this
+        return false;
+    }
+    else
+    {
+        command->execute(args);
+        return true;
+    }
+}
+
 Command *CommandRegistry::findCommand(const std::string &name) const
 {
     auto it = commands.find(name);

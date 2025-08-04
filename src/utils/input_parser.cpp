@@ -72,61 +72,6 @@ std::vector<std::string> InputParser::splitBySpace(const std::string &input)
     return tokens;
 }
 
-// std::optional<std::filesystem::path> InputParser::findInPath(const std::string &cmd)
-// {
-//     for (const auto &dir : getExecutableDirs())
-//     {
-//         auto candidate = std::filesystem::path(dir) / cmd;
-//         if (!std::filesystem::is_regular_file(candidate))
-//             continue;
-//         if (access(candidate.c_str(), X_OK) == 0)
-//         {
-//             return candidate;
-//         }
-//     }
-//     return std::nullopt;
-// const char *path_cstr = std::getenv("PATH");
-// if (!path_cstr)
-//     return std::nullopt;
-
-// std::string path_env = path_cstr;
-// std::istringstream ss(path_env);
-// std::string dir;
-// while (std::getline(ss, dir, ':'))
-// {
-//     if (dir.empty())
-//         continue;
-//     auto candidate = std::filesystem::path(dir) / cmd;
-//     if (!std::filesystem::is_regular_file(candidate))
-//         continue;
-//     if (access(candidate.c_str(), X_OK) == 0)
-//     {
-//         return candidate;
-//     }
-// }
-// return std::nullopt;
-// }
-
-// static std::vector<std::string> getExecutableDirs()
-// {
-
-//     const char *path_cstr = std::getenv("PATH");
-//     if (!path_cstr)
-//         return {};
-
-//     std::vector<std::string> dirs;
-//     std::string path_env = path_cstr;
-//     std::istringstream ss(path_env);
-//     std::string dir;
-//     while (std::getline(ss, dir, ':'))
-//     {
-//         if (dir.empty())
-//             continue;
-//         dirs.push_back(dir);
-//     }
-//     return dirs;
-// }
-
 ParsedCommand InputParser::parsedCommandWithRedirection(const std::string &input)
 {
     std::vector<std::string> tokens = splitBySpace(input);
@@ -242,6 +187,50 @@ ParsedCommand InputParser::parsedCommandWithRedirection(const std::string &input
         }
         if (!consumed)
             result.args.push_back(token);
+    }
+    return result;
+}
+
+ParsedPipeline InputParser::parsedPipeline(const std::string &input)
+{
+    ParsedPipeline result;
+    result.isPipeline = false;
+
+    // check if | contains in input
+    size_t pipePos = input.find('|');
+
+    if (pipePos == std::string::npos)
+    {
+        // no pipe, single command
+        result.commands.push_back(parsedCommandWithRedirection(input));
+        return result;
+    }
+
+    result.isPipeline = true;
+
+    // split by pipe and parse each segment
+
+    std::string remaining = input;
+    while (!remaining.empty())
+    {
+        size_t pos = remaining.find('|');
+        std::string segment;
+        if (pos == std::string::npos)
+        {
+            segment = remaining;
+            remaining.clear();
+        }
+        else
+        {
+            segment = remaining.substr(0, pos);
+            remaining = remaining.substr(pos + 1);
+        }
+
+        if (segment.find_first_not_of(" \t") == std::string::npos)
+        {
+            continue;
+        }
+        result.commands.push_back(parsedCommandWithRedirection(segment));
     }
     return result;
 }

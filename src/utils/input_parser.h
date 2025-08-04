@@ -30,11 +30,18 @@ typedef struct
     std::vector<Redirection> redirections;
 } ParsedCommand;
 
+typedef struct
+{
+    std::vector<ParsedCommand> commands;
+    bool isPipeline;
+} ParsedPipeline;
+
 class InputParser
 {
 public:
     static std::vector<std::string> splitBySpace(const std::string &input);
     static ParsedCommand parsedCommandWithRedirection(const std::string &input);
+    static ParsedPipeline parsedPipeline(const std::string &input);
 };
 
 #endif // INPUT_PARSER_H

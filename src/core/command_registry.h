@@ -17,6 +17,7 @@ public:
     CommandRegistry();
     void registerCommand(std::unique_ptr<Command> command);
     bool executeCommand(const std::string &commandName, const std::vector<std::string> &args);
+    bool executeCommandInCurrentProcess(const std::string &commandName, const std::vector<std::string> &args);
     void handleUnknownCommand(const std::string &command);
     Command *findCommand(const std::string &name) const;
 

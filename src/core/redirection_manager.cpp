@@ -16,14 +16,7 @@ bool RedirectionManager::applyRedirection(const std::vector<Redirection> &redire
         // open target files
         int flags = O_WRONLY | O_CREAT;
 
-        if (redir.append)
-        {
-            flags |= O_APPEND;
-        }
-        else
-        {
-            flags |= O_TRUNC;
-        }
+        flags |= redir.append ? O_APPEND : O_TRUNC;
 
         int targetFd = open(redir.filename.c_str(), flags, 0644);
         if (targetFd == -1)

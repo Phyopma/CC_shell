@@ -11,8 +11,7 @@ void Shell::run()
     std::string input;
     while (true)
     {
-        // std::cout << "$ ";
-        // std::getline(std::cin, input);
+
         input = readlineManager->getInput("$ ");
 
         if (input.empty() && std::cin.eof())
@@ -21,12 +20,14 @@ void Shell::run()
             break;
         }
 
-        ParsedCommand parsed = InputParser::parsedCommandWithRedirection(input);
+        // ParsedCommand parsed = InputParser::parsedCommandWithRedirection(input);
 
-        if (parsed.command.empty())
+        if (input.empty())
             continue;
 
-        executeCommand(parsed.command, parsed.args, parsed.redirections);
+        executeParsedInput(input);
+
+        // executeCommand(parsed.command, parsed.args, parsed.redirections);
     }
 }
 
@@ -48,4 +49,23 @@ void Shell::executeCommand(const std::string &command, const std::vector<std::st
         commandRegistry->handleUnknownCommand(command);
     }
     // redir manager destructor will restore
+}
+
+void Shell::executeParsedInput(const std::string &input)
+{
+    ParsedPipeline parsed = InputParser::parsedPipeline(input);
+
+    if (parsed.commands.empty())
+        return;
+
+    if (parsed.isPipeline)
+    {
+        pipelineManager->executePipeline(parsed.commands);
+    }
+    else
+    {
+        // signle command
+        const auto &cmd = parsed.commands[0];
+        executeCommand(cmd.command, cmd.args, cmd.redirections);
+    }
 }
