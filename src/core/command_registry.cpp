@@ -43,7 +43,7 @@ Command *CommandRegistry::findCommand(const std::string &name) const
     {
         return it->second.get();
     }
-    auto result = InputParser::findInPath(name);
+    auto result = findInPath(name);
     if (result)
         return new ExternalCommand(name, *result);
     return nullptr;
@@ -76,7 +76,97 @@ std::vector<std::string> CommandRegistry::getCommandStartingWith(const std::stri
     return matches;
 }
 
+std::vector<std::string> CommandRegistry::getAllCommandsStartingWith(const std::string &prefix) const
+{
+    std::vector<std::string> matches = getCommandStartingWith(prefix);
+    auto exeMatches = getPathExecutablesStartingWith(prefix);
+
+    matches.insert(matches.end(), exeMatches.begin(), exeMatches.end());
+
+    std::sort(matches.begin(), matches.end());
+    matches.erase(std::unique(matches.begin(), matches.end()), matches.end());
+    return matches;
+}
+
 void CommandRegistry::handleUnknownCommand(const std::string &command)
 {
     std::cout << command << ": command not found" << std::endl;
+}
+
+void CommandRegistry::updatePathCache() const
+{
+    if (pathCacheValid)
+        return;
+
+    pathExecutables.clear();
+
+    for (const auto &dir : getExecutableDirs())
+    {
+        try
+        {
+            for (const auto &entry : std::filesystem::directory_iterator(dir))
+            {
+                if (entry.is_regular_file() && access(entry.path().c_str(), X_OK) == 0)
+                {
+                    pathExecutables.push_back(entry.path().filename());
+                }
+            }
+        }
+        catch (...)
+        {
+        }
+    }
+
+    std::sort(pathExecutables.begin(), pathExecutables.end());
+    pathExecutables.erase(std::unique(pathExecutables.begin(), pathExecutables.end()), pathExecutables.end());
+    pathCacheValid = true;
+}
+
+std::vector<std::string> CommandRegistry::getExecutableDirs() const
+{
+
+    const char *path_cstr = std::getenv("PATH");
+    if (!path_cstr)
+        return {};
+
+    std::vector<std::string> dirs;
+    std::string path_env = path_cstr;
+    std::istringstream ss(path_env);
+    std::string dir;
+    while (std::getline(ss, dir, ':'))
+    {
+        if (dir.empty())
+            continue;
+        dirs.push_back(dir);
+    }
+    return dirs;
+}
+
+std::optional<std::filesystem::path> CommandRegistry::findInPath(const std::string &cmd) const
+{
+    for (const auto &dir : getExecutableDirs())
+    {
+        auto candidate = std::filesystem::path(dir) / cmd;
+        if (!std::filesystem::is_regular_file(candidate))
+            continue;
+        if (access(candidate.c_str(), X_OK) == 0)
+        {
+            return candidate;
+        }
+    }
+    return std::nullopt;
+}
+
+std::vector<std::string> CommandRegistry::getPathExecutablesStartingWith(const std::string &prefix) const
+{
+    updatePathCache();
+
+    std::vector<std::string> matches;
+
+    for (const auto &exe : pathExecutables)
+    {
+        if (exe.starts_with(prefix))
+            matches.push_back(exe);
+    }
+    return matches;
 }

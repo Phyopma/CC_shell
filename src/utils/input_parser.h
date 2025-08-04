@@ -4,11 +4,9 @@
 #include <cstdlib>
 #include <string>
 #include <vector>
-#include <sstream>
 #include <filesystem>
 #include <iostream>
 #include <unistd.h>
-#include <optional>
 
 typedef enum
 {
@@ -36,7 +34,6 @@ class InputParser
 {
 public:
     static std::vector<std::string> splitBySpace(const std::string &input);
-    static std::optional<std::filesystem::path> findInPath(const std::string &cmd);
     static ParsedCommand parsedCommandWithRedirection(const std::string &input);
 };
 

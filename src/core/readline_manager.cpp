@@ -30,7 +30,7 @@ char **ReadlineManager::commandCompletion(const char *text, int start, int end)
 {
     if (start == 0)
         return rl_completion_matches(text, commandGenerator);
-    // for arg, disable compltion TODO: later implement this
+    // for arg, disable completion TODO: later implement this
     rl_attempted_completion_over = 1;
     return nullptr;
 }
@@ -49,13 +49,7 @@ char *ReadlineManager::commandGenerator(const char *text, int state)
 
     std::string prefix(text);
     // builtin commands
-    matches = instance->commandRegistry->getCommandStartingWith(prefix);
-
-    // path commands here
-
-    std::sort(matches.begin(), matches.end());
-
-    matches.erase(std::unique(matches.begin(), matches.end()), matches.end());
+    matches = instance->commandRegistry->getAllCommandsStartingWith(prefix);
 
     if (matchIdx < matches.size())
     {
