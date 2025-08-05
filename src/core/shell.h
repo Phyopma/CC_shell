@@ -26,9 +26,9 @@ public:
     // HistoryProvider Interface methods
     virtual std::vector<std::string> getHistory() const override;
     virtual std::string getHistoryItem(size_t index) const override;
+    virtual void addToHistory(const std::string &command) override;
 
 private:
-    void addToHistory(const std::string &command);
     void syncHistoryToReadline();
     std::vector<std::string> parseInput(const std::string &input);
     void executeCommand(const std::string &command, const std::vector<std::string> &args, const std::vector<Redirection> &redirections);

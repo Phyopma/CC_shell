@@ -32,7 +32,6 @@ void Shell::run()
         if (isValidCommand(input))
         {
             addToHistory(input);
-            syncHistoryToReadline();
         }
 
         executeParsedInput(input);
@@ -61,6 +60,8 @@ void Shell::addToHistory(const std::string &command)
     commandHistory.push_back(command);
     if (commandHistory.size() > MAX_HISTORY_SIZE)
         commandHistory.pop_front();
+
+    syncHistoryToReadline();
 }
 
 void Shell::syncHistoryToReadline()
