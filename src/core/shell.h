@@ -11,6 +11,7 @@
 #include "pipeline_manager.h"
 #include "history_provider.h"
 #include "../commands/history_command.h"
+#include "../commands/exit_command.h"
 
 class Shell : public HistoryProvider
 {
@@ -19,10 +20,12 @@ public:
               readlineManager(std::make_unique<ReadlineManager>(commandRegistry.get())),
               pipelineManager(std::make_unique<PipelineManager>(commandRegistry.get()))
     {
+        commandRegistry->registerCommand(std::make_unique<ExitCommand>(this));
         commandRegistry->registerCommand(std::make_unique<HistoryCommand>(this));
         setupOnStart();
     };
     void run();
+    const std::string getHistPath(bool isRead);
 
     // HistoryProvider Interface methods
     virtual std::vector<std::string> getHistory() const override;
@@ -30,6 +33,7 @@ public:
     virtual void addToHistory(const std::string &command) override;
     virtual size_t getLastAppendIndex() const override;
     virtual void setLastAppendIndex(size_t index) override;
+    void syncHistoryOnExit();
 
 private:
     void setupOnStart();

@@ -11,7 +11,6 @@
 
 CommandRegistry::CommandRegistry()
 {
-    registerCommand(std::make_unique<ExitCommand>());
     registerCommand(std::make_unique<EchoCommand>());
     registerCommand(std::make_unique<TypeCommand>(this));
     registerCommand(std::make_unique<PwdCommand>());

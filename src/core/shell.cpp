@@ -38,6 +38,21 @@ void Shell::run()
 
         executeParsedInput(input);
     }
+    syncHistoryOnExit();
+}
+
+const std::string Shell::getHistPath(bool isRead)
+{
+    const char *path_cstr = std::getenv("HISTFILE");
+    if (!path_cstr)
+        return "";
+
+    auto histFile = std::filesystem::path(path_cstr);
+    if (!std::filesystem::is_regular_file(histFile))
+        return "";
+    if (access(histFile.c_str(), isRead ? R_OK : W_OK) != 0)
+        return "";
+    return histFile.string();
 }
 
 std::vector<std::string> Shell::getHistory() const
@@ -78,17 +93,10 @@ void Shell::setLastAppendIndex(size_t index)
 
 void Shell::setupOnStart()
 {
-    const char *path_cstr = std::getenv("HISTFILE");
-    if (!path_cstr)
+    const auto histFile = getHistPath(true);
+    if (histFile.empty())
         return;
-
-    auto histFile = std::filesystem::path(path_cstr);
-    if (!std::filesystem::is_regular_file(histFile))
-        return;
-    if (access(histFile.c_str(), R_OK) != 0)
-        return;
-
-    std::ifstream file(histFile.string());
+    std::ifstream file(histFile);
     if (!file.is_open())
         return;
     std::string line;
@@ -105,6 +113,22 @@ void Shell::setupOnStart()
     for (const auto &cmd : commandHistory)
         add_history(cmd.c_str());
 
+    lastAppendIndex = commandHistory.size();
+}
+
+void Shell::syncHistoryOnExit()
+{
+    const auto histFile = getHistPath(false);
+    if (histFile.empty())
+        return;
+    std::ofstream file(histFile);
+    if (!file.is_open())
+        return;
+    auto history = getHistory();
+    for (const auto &cmd : history)
+    {
+        file << cmd << std::endl;
+    }
     lastAppendIndex = commandHistory.size();
 }
 
