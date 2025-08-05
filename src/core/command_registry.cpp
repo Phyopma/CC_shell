@@ -5,6 +5,7 @@
 #include "../commands/external_command.h"
 #include "../commands/pwd_command.h"
 #include "../commands/cd_command.h"
+#include "../commands/history_command.h"
 #include <iostream>
 #include <algorithm>
 

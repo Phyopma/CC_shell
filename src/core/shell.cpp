@@ -3,6 +3,12 @@
 #include "../utils/input_parser.h"
 #include <iostream>
 
+static bool isValidCommand(const std::string &input)
+{
+    ParsedPipeline parsed = InputParser::parsedPipeline(input);
+    return !parsed.commands.empty();
+}
+
 void Shell::run()
 {
     std::cout << std::unitbuf;
@@ -20,15 +26,38 @@ void Shell::run()
             break;
         }
 
-        // ParsedCommand parsed = InputParser::parsedCommandWithRedirection(input);
-
         if (input.empty())
             continue;
 
-        executeParsedInput(input);
+        if (isValidCommand(input))
+            addToHistory(input);
 
-        // executeCommand(parsed.command, parsed.args, parsed.redirections);
+        executeParsedInput(input);
     }
+}
+
+std::vector<std::string> Shell::getHistory() const
+{
+    return std::vector<std::string>(commandHistory.begin(), commandHistory.end());
+}
+
+std::string Shell::getHistoryItem(size_t index) const
+{
+    if (index < commandHistory.size())
+    {
+        return commandHistory[index];
+    }
+    return "";
+}
+
+void Shell::addToHistory(const std::string &command)
+{
+    if (command.empty() || (!commandHistory.empty() && commandHistory.back() == command))
+        return;
+
+    commandHistory.push_back(command);
+    if (commandHistory.size() > MAX_HISTORY_SIZE)
+        commandHistory.pop_front();
 }
 
 std::vector<std::string> Shell::parseInput(const std::string &input)
