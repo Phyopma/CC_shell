@@ -14,7 +14,8 @@ public:
 private:
     HistoryProvider *historyProvider;
     bool readHistoryFromFile(const std::string &filepath);
-    bool writeHistoryToFIle(const std::string &filepath);
+    bool writeHistoryToFile(const std::string &filepath);
+    bool appendHistoryToFile(const std::string &filepath);
 };
 
 #endif // HISTORY_COMMAND_H

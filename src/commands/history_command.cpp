@@ -21,7 +21,24 @@ bool HistoryCommand::readHistoryFromFile(const std::string &filepath)
     }
     return true;
 }
-bool HistoryCommand::writeHistoryToFIle(const std::string &filepath)
+bool HistoryCommand::appendHistoryToFile(const std::string &filepath)
+{
+    std::ofstream file(filepath, std::ios::app);
+    if (!file.is_open())
+        return false;
+
+    auto history = historyProvider->getHistory();
+    size_t lastAppendIndex = historyProvider->getLastAppendIndex();
+
+    for (size_t i = lastAppendIndex; i < history.size(); ++i)
+    {
+        file << history[i] << std::endl;
+    }
+
+    historyProvider->setLastAppendIndex(history.size());
+    return true;
+}
+bool HistoryCommand::writeHistoryToFile(const std::string &filepath)
 {
     std::ofstream file(filepath);
     if (!file.is_open())
@@ -34,6 +51,7 @@ bool HistoryCommand::writeHistoryToFIle(const std::string &filepath)
         file << cmd << std::endl;
     return true;
 }
+
 void HistoryCommand::execute(const std::vector<std::string> &args)
 {
     auto history = historyProvider->getHistory();
@@ -55,8 +73,21 @@ void HistoryCommand::execute(const std::vector<std::string> &args)
             if (args.size() < 2)
                 return;
 
-            if (!writeHistoryToFIle(args[1]))
+            if (!writeHistoryToFile(args[1]))
                 std::cerr << "history: cannot write history file" << std::endl;
+
+            historyProvider->setLastAppendIndex(historyProvider->getHistory().size());
+            return;
+        }
+        else if (args[0] == "-a")
+        {
+            if (args.size() < 2)
+                return;
+
+            if (!appendHistoryToFile(args[1]))
+            {
+                std::cerr << "history: cannot append history file" << std::endl;
+            }
             return;
         }
         else

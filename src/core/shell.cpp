@@ -64,6 +64,16 @@ void Shell::addToHistory(const std::string &command)
     syncHistoryToReadline();
 }
 
+size_t Shell::getLastAppendIndex() const
+{
+    return lastAppendIndex;
+}
+
+void Shell::setLastAppendIndex(size_t index)
+{
+    lastAppendIndex = index;
+}
+
 void Shell::syncHistoryToReadline()
 {
     if (!commandHistory.empty())

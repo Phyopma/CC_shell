@@ -27,6 +27,8 @@ public:
     virtual std::vector<std::string> getHistory() const override;
     virtual std::string getHistoryItem(size_t index) const override;
     virtual void addToHistory(const std::string &command) override;
+    virtual size_t getLastAppendIndex() const override;
+    virtual void setLastAppendIndex(size_t index) override;
 
 private:
     void syncHistoryToReadline();
@@ -40,6 +42,7 @@ private:
 
     std::deque<std::string> commandHistory;
     static constexpr size_t MAX_HISTORY_SIZE = 1000;
+    size_t lastAppendIndex = 0;
 };
 
 #endif // SHELL_H

@@ -1,0 +1,3 @@
+cat test.txt
+history
+history -a ./test.txt
