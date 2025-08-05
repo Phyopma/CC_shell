@@ -29,6 +29,7 @@ public:
 
 private:
     void addToHistory(const std::string &command);
+    void syncHistoryToReadline();
     std::vector<std::string> parseInput(const std::string &input);
     void executeCommand(const std::string &command, const std::vector<std::string> &args, const std::vector<Redirection> &redirections);
     void executeParsedInput(const std::string &input);

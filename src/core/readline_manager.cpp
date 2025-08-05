@@ -11,10 +11,10 @@ std::string ReadlineManager::getInput(const std::string &prompt)
 
     std::string result(input);
 
-    if (!result.empty())
-    {
-        add_history(input);
-    }
+    // if (!result.empty())
+    // {
+    //     add_history(input);
+    // }
     free(input);
     return result;
 }
@@ -24,6 +24,25 @@ void ReadlineManager::setupCompletion()
     // setup readline for command completion
     rl_attempted_completion_function = commandCompletion;
     rl_completion_entry_function = nullptr; // disable file completion
+}
+
+void ReadlineManager::initializeHistory()
+{
+    using_history();
+
+    syncHistoryFromProvider();
+}
+
+void ReadlineManager::syncHistoryFromProvider()
+{
+    if (!historyProvider)
+        return;
+    clear_history();
+    auto history = historyProvider->getHistory();
+    for (const auto &cmd : history)
+    {
+        add_history(cmd.c_str());
+    }
 }
 
 char **ReadlineManager::commandCompletion(const char *text, int start, int end)
