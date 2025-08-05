@@ -20,6 +20,7 @@ public:
               pipelineManager(std::make_unique<PipelineManager>(commandRegistry.get()))
     {
         commandRegistry->registerCommand(std::make_unique<HistoryCommand>(this));
+        setupOnStart();
     };
     void run();
 
@@ -31,6 +32,7 @@ public:
     virtual void setLastAppendIndex(size_t index) override;
 
 private:
+    void setupOnStart();
     void syncHistoryToReadline();
     std::vector<std::string> parseInput(const std::string &input);
     void executeCommand(const std::string &command, const std::vector<std::string> &args, const std::vector<Redirection> &redirections);

@@ -39,6 +39,7 @@
         "queue": "cpp",
         "stack": "cpp",
         "unordered_set": "cpp",
-        "iomanip": "cpp"
+        "iomanip": "cpp",
+        "deque": "cpp"
     }
 }

@@ -1,5 +1,7 @@
 #include "shell.h"
 #include <cstdlib>
+#include <memory>
+#include <fstream>
 #include "../utils/input_parser.h"
 #include <iostream>
 
@@ -72,6 +74,38 @@ size_t Shell::getLastAppendIndex() const
 void Shell::setLastAppendIndex(size_t index)
 {
     lastAppendIndex = index;
+}
+
+void Shell::setupOnStart()
+{
+    const char *path_cstr = std::getenv("HISTFILE");
+    if (!path_cstr)
+        return;
+
+    auto histFile = std::filesystem::path(path_cstr);
+    if (!std::filesystem::is_regular_file(histFile))
+        return;
+    if (access(histFile.c_str(), R_OK) != 0)
+        return;
+
+    std::ifstream file(histFile.string());
+    if (!file.is_open())
+        return;
+    std::string line;
+    while (std::getline(file, line))
+    {
+        if (!line.empty())
+        {
+            commandHistory.push_back(line);
+            if (commandHistory.size() > MAX_HISTORY_SIZE)
+                commandHistory.pop_front();
+        }
+    }
+
+    for (const auto &cmd : commandHistory)
+        add_history(cmd.c_str());
+
+    lastAppendIndex = commandHistory.size();
 }
 
 void Shell::syncHistoryToReadline()
